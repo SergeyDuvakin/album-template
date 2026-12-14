@@ -1,46 +1,12 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { DIST, LOCKED, PASSWORD, SHOTS, lockCopy, watch, unlock, open, scrollThrough } from './lib';
 
-// Generic album checks (iPhone 11, WebKit). Album-specific interaction tests go in tests/album-*.spec.ts.
-const DIST = 'dist';
-export const LOCKED = existsSync(join(DIST, 'd.bin'));
-export const PASSWORD = process.env.ALBUM_PASSWORD ?? '';
+// Generic album checks (iPhone 11, WebKit). Album-specific interaction tests go in tests/album-*.spec.ts (helpers: tests/lib.ts).
 const album = JSON.parse(readFileSync('album.json', 'utf8'));
-const lockCopy = JSON.parse(readFileSync('theme/theme.json', 'utf8')).lock ?? {};
-export const SHOTS = process.env.SHOTS_DIR ?? 'test-results/screens';
 const MB = 1048576;
-
-export function watch(page: Page) {
-  const errors: string[] = [], bad: string[] = [];
-  let bytes = 0;
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  page.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
-  page.on('requestfinished', async (req) => { try { const s = await req.sizes(); bytes += s.responseBodySize + s.responseHeadersSize; } catch { /* */ } });
-  return { errors, bad, bytes: () => bytes };
-}
-export async function unlock(page: Page, pw: string) {
-  await page.waitForSelector('.lock');
-  if (lockCopy.pin) { for (const d of pw) await page.click('.lock-k[data-k="' + d + '"]'); }
-  else { await page.fill('.lock-input', pw); await page.click('.lock-btn'); }
-}
-export async function open(page: Page, path = './') {
-  await page.goto(path);
-  if (LOCKED) await unlock(page, PASSWORD);
-  await page.waitForSelector('html[data-rendered="1"]', { timeout: 30_000 });
-}
-export async function scrollThrough(page: Page, each?: () => Promise<void>) {
-  const H = await page.evaluate(() => innerHeight);
-  for (let y = 0; ; y += Math.round(H * .8)) {
-    await page.evaluate((v) => window.scrollTo(0, v), y);
-    await page.waitForTimeout(250);
-    if (each) await each();
-    const end = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
-    if (end) break;
-  }
-}
 
 test('нет JS-ошибок, нет 404, нет горизонтального скролла', async ({ page }) => {
   const w = watch(page);
@@ -79,10 +45,12 @@ test('приватность: в фото нет EXIF/GPS; под замком �
     const texts: string[] = [];
     for (const m of album.memories) { texts.push(m.title, m.text, m.note, m.place, m.caption); for (const p of m.photos) texts.push(p.alt); }
     for (const v of Object.values(album.texts ?? {})) if (typeof v === 'string') texts.push(v);
-    for (const v of (album.privateStrings ?? [])) texts.push(v);
-    const needles = texts.filter((s) => typeof s === 'string' && s.replace(/\s+/g, ' ').trim().length >= 8);
+    const priv: string[] = (album.privateStrings ?? []).filter((v: unknown) => typeof v === 'string' && v.trim());
+    // generic UI copy that is also a default inside src/core (e.g. tilt toasts) is not personal — skip it; privateStrings are checked at any length
+    const core = walk('src/core').map((f) => readFileSync(f, 'utf8')).join('\n');
+    const needles = texts.filter((s) => typeof s === 'string' && s.replace(/\s+/g, ' ').trim().length >= 8 && !core.includes(s)).concat(priv);
     const hay = files.filter((f) => /\.(html|js|css|json|webmanifest|txt|svg)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
-    const leaks = needles.filter((s) => hay.includes(s));
+    const leaks = [...new Set(needles.filter((s) => hay.includes(s)))];
     expect(leaks, 'открытый текст альбома в файлах сайта').toEqual([]);
   }
   const imgs = files.filter((f) => /\.(jpe?g|webp|avif|png)$/i.test(f));

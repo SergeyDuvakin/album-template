@@ -62,6 +62,7 @@ export function photoHtml(p: Photo, o: ImgOpts = {}): string {
 // ---- locked-mode hydration ----
 const byId = new Map<string, Photo>();
 let io: IntersectionObserver | null = null;
+const GROUP = '.cf, .stack, [data-hgroup]';
 export function register(photos: Photo[]): void { photos.forEach((p) => byId.set(p.id, p)); }
 async function hydrateOne(img: HTMLImageElement): Promise<void> {
   const p = byId.get(img.dataset.pid ?? ''); if (!p) return;
@@ -76,9 +77,17 @@ async function hydrateOne(img: HTMLImageElement): Promise<void> {
 export function hydrate(root: ParentNode = document): void {
   if (mode !== 'locked') return;
   io ??= new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { io!.unobserve(e.target); void hydrateOne(e.target as HTMLImageElement); }
+    if (!e.isIntersecting) return;
+    io!.unobserve(e.target);
+    // a group (carousel / stack) clips its own items, so the whole group is watched and loaded together
+    if (e.target instanceof HTMLImageElement) void hydrateOne(e.target);
+    else e.target.querySelectorAll<HTMLImageElement>('img[data-pid]').forEach((i) => void hydrateOne(i));
   }), { rootMargin: '150% 0px 150% 0px' });
-  root.querySelectorAll<HTMLImageElement>('img[data-pid]:not([data-loaded])').forEach((i) => io!.observe(i));
+  const groups = new Set<Element>();
+  root.querySelectorAll<HTMLImageElement>('img[data-pid]:not([data-loaded])').forEach((i) => {
+    const g = i.closest(GROUP);
+    if (g) { if (!groups.has(g)) { groups.add(g); io!.observe(g); } } else io!.observe(i);
+  });
 }
 /** Resolves when an <img> shows its real pixels (not the LQIP) — needed before drawing it to a canvas. */
 export function whenReal(img: HTMLImageElement): Promise<void> {

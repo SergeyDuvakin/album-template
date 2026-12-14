@@ -8,8 +8,9 @@ import { join } from 'node:path';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => a.startsWith('--') ? [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true] : null).filter(Boolean));
 const repo = args.repo, dir = args.dir, push = !!args.push, msg = args.message || ('Обновить ' + dir + '/ из ' + process.cwd().split('/').pop());
-if (!repo || !dir || dir === true) { console.error('usage: node tools/publish.mjs --repo owner/name --dir folder [--push] [--message "…"]'); process.exit(2); }
+if (!repo || !dir || dir === true) { console.error('usage: node tools/publish.mjs --repo owner/name --dir folder [--locked] [--push] [--message "…"]'); process.exit(2); }
 if (!existsSync('dist/index.html')) { console.error('Нет dist/ — сначала npm run build'); process.exit(2); }
+if (args.locked && !existsSync('dist/d.bin')) { console.error('--locked: сборка без замка! Собери с ALBUM_PASSWORD (в .env.local) и повтори'); process.exit(2); }
 if (/[.]{2}|^\//.test(dir)) { console.error('Плохая папка'); process.exit(2); }
 const sh = (cmd, a, o = {}) => execFileSync(cmd, a, { stdio: 'pipe', encoding: 'utf8', ...o });
 const tmp = mkdtempSync(join(tmpdir(), 'album-publish-'));
