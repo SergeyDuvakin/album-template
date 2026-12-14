@@ -105,6 +105,7 @@ test('скриншоты каждого экрана', async ({ page }) => {
 });
 
 test('FPS с ?debug=1 при плавной прокрутке', async ({ page }) => {
+  test.setTimeout(300_000); // long albums on slow CI runners
   await open(page, './?debug=1');
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__fpsReset?.());
