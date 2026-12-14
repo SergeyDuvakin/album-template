@@ -1,0 +1,9 @@
+node_modules/
+dist/
+gen/
+public/p/
+test-results/
+playwright-report/
+.env.local
+*.log
+.DS_Store

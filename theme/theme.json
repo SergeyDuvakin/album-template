@@ -1,0 +1,74 @@
+{
+  "name": "Тёплая плёнка (пример)",
+  "about": "Пример темы шаблона. Для нового альбома замени всё: палитру, шрифты, движение, обработку фото и тексты замка.",
+  "palette": {
+    "bg": "#1b1216",
+    "surface": "rgba(255,248,239,.06)",
+    "ink": "#fff4ea",
+    "muted": "rgba(255,244,234,.74)",
+    "accent": "#ff7a59",
+    "accent2": "#ffc66b",
+    "glow": "rgba(255,122,89,.55)",
+    "paper": "#fff8ef",
+    "paperInk": "#3b2f2a"
+  },
+  "fonts": {
+    "display": {
+      "family": "Great Vibes",
+      "stack": "'Great Vibes', cursive",
+      "files": [
+        "great-vibes-cyrillic-400-normal.woff2",
+        "great-vibes-latin-400-normal.woff2"
+      ],
+      "license": "OFL"
+    },
+    "hand": {
+      "family": "Caveat",
+      "stack": "Caveat, 'Marck Script', cursive",
+      "files": [
+        "caveat-*-400/700"
+      ],
+      "license": "OFL"
+    },
+    "body": {
+      "family": "Manrope",
+      "stack": "Manrope, system-ui, sans-serif",
+      "files": [
+        "manrope-*-400/700/800"
+      ],
+      "license": "OFL"
+    }
+  },
+  "motion": {
+    "ease": "cubic-bezier(.2,.8,.2,1)",
+    "spring": "cubic-bezier(.3,1.4,.5,1)",
+    "durS": ".35s",
+    "durM": ".8s",
+    "durL": "1s",
+    "stagger": ".05s"
+  },
+  "photo": {
+    "frame": "polaroid",
+    "radius": "3px",
+    "tone": "none",
+    "grain": "0",
+    "note": "Лица и волосы не трогаем: никакого кропа, только object-position по фокус-точкам"
+  },
+  "lock": {
+    "title": "Только для нас",
+    "subtitle": "введи наш код",
+    "pin": 4,
+    "button": "Открыть",
+    "error": "Не тот код — попробуй ещё ♥",
+    "unlocking": "открываю…",
+    "remember": "запомнить на этом телефоне",
+    "placeholder": "Код"
+  },
+  "meta": {
+    "title": "Наш альбом",
+    "shortName": "Альбом",
+    "description": "Личный альбом",
+    "themeColor": "#1b1216",
+    "lang": "ru"
+  }
+}

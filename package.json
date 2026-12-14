@@ -1,0 +1,31 @@
+{
+  "name": "album-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Шаблон интерактивных сайтов-альбомов (Vite + TS): данные album.json + стиль theme/, фотопайплайн, моушн-примитивы, замок с паролем, тесты iPhone 11",
+  "scripts": {
+    "prepare:album": "node tools/prepare.mjs",
+    "photos": "node tools/photos.mjs",
+    "dev": "npm run photos && npm run prepare:album && vite --host",
+    "build": "npm run photos && npm run prepare:album && tsc --noEmit && vite build && node tools/finalize.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "check": "npm run build && npm test",
+    "placeholders": "node tools/make-placeholders.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.3"
+  }
+}
