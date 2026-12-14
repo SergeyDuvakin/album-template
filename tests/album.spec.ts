@@ -60,7 +60,8 @@ test('приватность: в фото нет EXIF/GPS; под замком �
     expect(m.xmp, 'XMP в ' + f).toBeUndefined();
     expect(m.iptc, 'IPTC в ' + f).toBeUndefined();
   }
-  const raw = imgs.map((f) => readFileSync(f)).filter((b) => b.includes('GPS') || b.includes('Exif\0'));
+  // raw scan for an EXIF block header ("Exif\0\0"); a bare 'GPS' can occur by chance inside compressed pixels, sharp's metadata check above covers GPS tags
+  const raw = imgs.map((f) => readFileSync(f)).filter((b) => b.includes(Buffer.from('Exif\0\0', 'binary')));
   expect(raw.length, 'GPS/Exif-маркеры').toBe(0);
 });
 
